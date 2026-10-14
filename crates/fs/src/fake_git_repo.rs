@@ -70,6 +70,7 @@ pub struct FakeGitRepositoryState {
     pub paths_with_filter_or_ident: HashSet<RepoPath>,
     pub current_branch_name: Option<String>,
     pub default_branch_ref: Option<String>,
+    pub parent_branch_name: Option<String>,
     pub branches: HashSet<String>,
     pub branch_upstreams: HashMap<String, git::repository::Upstream>,
     /// List of remotes, keys are names and values are URLs
@@ -104,6 +105,7 @@ impl FakeGitRepositoryState {
             paths_with_filter_or_ident: Default::default(),
             current_branch_name: Default::default(),
             default_branch_ref: Some("refs/remotes/origin/main".into()),
+            parent_branch_name: None,
             branches: Default::default(),
             branch_upstreams: Default::default(),
             simulated_index_write_error_message: Default::default(),
@@ -1596,6 +1598,12 @@ impl GitRepository for FakeGitRepository {
                 };
                 name.to_owned().into()
             }))
+        })
+    }
+
+    fn parent_branch(&self) -> BoxFuture<'_, Result<Option<SharedString>>> {
+        self.with_state_async(false, |state| {
+            Ok(state.parent_branch_name.clone().map(Into::into))
         })
     }
 
